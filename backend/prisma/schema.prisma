@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String?       @db.VarChar(100)
+  email        String        @unique @db.VarChar(100)
+  password     String
+  transactions Transaction[]
+  habits       Habit[]
+
+  @@map("users") // Maps the 'User' model to your 'users' table
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id") // Maps field to 'user_id' column
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   @db.VarChar(10)
+  amount    Decimal  @db.Decimal
+  category  String   @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at") // Maps to 'created_at'
+
+  @@map("transactions") // Maps the model to your 'transactions' table
+}
+
+model Habit {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  user          User      @relation(fields: [userId], references: [id])
+  streak        Int?      @default(0)
+  lastCompleted DateTime? @db.Date @map("last_completed")
+
+  @@map("habits") // Maps the model to your 'habits' table
+}
+
+
+
+
+
+
+
